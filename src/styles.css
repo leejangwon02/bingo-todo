@@ -1,0 +1,326 @@
+:root {
+  --bg0: #08111f;
+  --bg1: #0a1730;
+  --card: rgba(255,255,255,0.09);
+  --card2: rgba(255,255,255,0.12);
+  --border: rgba(255,255,255,0.14);
+  --text: rgba(255,255,255,0.92);
+  --muted: rgba(255,255,255,0.68);
+  --muted2: rgba(255,255,255,0.50);
+  --shadow: 0 14px 34px rgba(0,0,0,0.35);
+  --radius: 18px;
+
+  /* ✅ responsive tokens */
+  --contentPadX: 14px;
+  --contentPadTop: 10px;
+  --contentPadBottom: 110px; /* 탭바 + 여백 */
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+/* ✅ 가로 스크롤 원천 차단 */
+body { overflow-x: hidden; }
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", Arial, "Segoe UI Emoji";
+  background:
+    radial-gradient(900px 700px at 20% 10%, rgba(238, 243, 239, 0.4), transparent 55%),
+    radial-gradient(900px 700px at 85% 20%, rgba(223, 210, 230, 0.22), transparent 55%),
+    radial-gradient(1000px 900px at 50% 110%, rgba(222, 198, 198, 0.1), transparent 55%),
+    linear-gradient(180deg, var(--bg1), var(--bg0));
+  color: var(--text);
+}
+
+.appShell { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { padding: 18px 16px 10px; }
+
+.brandTitle { font-weight: 900; font-size: 20px; letter-spacing: -0.02em; }
+.brandSub { margin-top: 3px; color: var(--muted); font-size: 13px; }
+
+.content {
+  flex: 1;
+  padding: var(--contentPadTop) var(--contentPadX) var(--contentPadBottom);
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  overflow-x: hidden; /* ✅ 내부 요소가 튀어나와도 가로 스크롤 방지 */
+}
+
+.page { display: grid; gap: 12px; }
+
+.pageHeader {
+  display: grid;
+  grid-template-columns: 80px 1fr 80px;
+  gap: 10px;
+  align-items: center;
+}
+.dateTitle { text-align: center; font-weight: 900; letter-spacing: -0.01em; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  backdrop-filter: blur(10px);
+
+  /* ✅ 카드도 폭 넘침 방지 */
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  flex-wrap: wrap; /* ✅ 모바일에서 버튼들이 줄바꿈 되게 */
+}
+
+.cardTitle { font-weight: 900; font-size: 16px; }
+.cardSub { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.cardActions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn, .btnGhost, .btnSoft {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+}
+.btn { background: linear-gradient(135deg, rgba(106,166,255,0.25), rgba(120,255,220,0.14)); }
+.btn:hover { filter: brightness(1.08); }
+.btnGhost { background: transparent; }
+.btnGhost:hover { background: rgba(255,255,255,0.06); }
+.btnSoft { background: rgba(255,255,255,0.08); }
+.btnSoft:hover { filter: brightness(1.10); }
+
+.toolbarRow { display: flex; gap: 10px; flex-wrap: wrap; }
+.hint { margin-top: 10px; color: var(--muted2); font-size: 12px; }
+
+/* =========================================================
+   ✅ Bingo: "뷰포트에 맞춰" 무조건 한 화면에 들어오게 만들기
+   - boardWrap이 화면 폭을 넘지 않음
+   - board는 3x3 정사각형 유지
+   - gap도 화면에 따라 줄어듦
+========================================================= */
+.boardWrap {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 520px;
+}
+
+/* ✅ 보드가 화면 안에 다 들어오도록: 폭 = (뷰포트폭 - 좌우패딩) */
+.board {
+  aspect-ratio: 1 / 1;
+  width: min(520px, calc(100vw - (var(--contentPadX) * 2)));
+  max-width: 100%;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  /* ✅ 작은 화면에서 간격 자동 축소 */
+  gap: clamp(6px, 2vw, 10px);
+}
+
+/* =========================================================
+   ✅ Cell: 글자가 편집 버튼에 절대 가리지 않게
+   - 편집 버튼을 우하단 absolute로 고정
+   - cell 내부에 그만큼 padding-bottom을 강제
+   - 글자 clamp를 화면에 맞게 더 줄임
+========================================================= */
+.cell {
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 18px;
+  background: rgba(255,255,255,0.09);
+  box-shadow: 0 12px 26px rgba(0,0,0,0.25);
+
+  /* ✅ 버튼 공간 확보 */
+  padding: clamp(8px, 2vw, 10px);
+  padding-bottom: clamp(44px, 8vw, 52px);
+
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+  transition: transform 120ms ease, filter 120ms ease;
+
+  /* ✅ 칸 자체가 너무 작아질 때도 내용이 깨지지 않게 */
+  overflow: hidden;
+}
+.cell:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+.cell.done {
+  background: linear-gradient(180deg, rgba(106,166,255,0.22), rgba(120,255,220,0.10));
+  border-color: rgba(120,255,220,0.30);
+}
+
+.cellTop { display: flex; align-items: center; }
+
+.pill {
+  font-size: clamp(9px, 2.2vw, 11px);
+  font-weight: 1000;
+  padding: clamp(4px, 1.6vw, 6px) clamp(7px, 2vw, 10px);
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.18);
+  color: rgba(255,255,255,0.78);
+}
+.pillDone { background: rgba(120,255,220,0.14); border-color: rgba(120,255,220,0.28); color: rgba(220,255,245,0.92); }
+.pillTodo { background: rgba(106,166,255,0.10); border-color: rgba(106,166,255,0.20); }
+
+.cellText {
+  margin: clamp(6px, 2vw, 10px) 0;
+  font-weight: 950;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+
+  /* ✅ 작은 폰에서도 텍스트가 과하게 커지지 않게 */
+  font-size: clamp(10px, 2.6vw, 15px);
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* 2줄 유지 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.placeholder { color: rgba(255,255,255,0.55); font-weight: 800; }
+
+/* ✅ 편집 버튼: 우하단 고정 + 화면에 따라 크기 자동 조절 */
+.cellEdit {
+  position: absolute;
+  right: clamp(6px, 1.8vw, 10px);
+  bottom: clamp(6px, 1.8vw, 10px);
+
+  font-size: clamp(10px, 2.4vw, 12px);
+  font-weight: 950;
+  color: rgba(255,255,255,0.86);
+
+  padding: clamp(4px, 1.6vw, 6px) clamp(7px, 2vw, 10px);
+  border-radius: 14px;
+
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(0,0,0,0.22);
+
+  max-width: 80%;
+  white-space: nowrap;
+}
+.cellEdit:hover { filter: brightness(1.12); }
+
+/* =========================================================
+   Calendar: 기본 유지 + 넘침 방지
+========================================================= */
+.calendarHeader {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(4px, 1.4vw, 8px);
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+.weekday { text-align: center; font-size: clamp(10px, 2.2vw, 12px); color: var(--muted); font-weight: 900; }
+.calendarGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(4px, 1.4vw, 8px); }
+
+.calCell {
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 18px;
+  background: rgba(255,255,255,0.08);
+  padding: clamp(6px, 1.8vw, 10px);
+  min-height: clamp(56px, 12vw, 74px);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  transition: transform 120ms ease, filter 120ms ease;
+  overflow: hidden;
+}
+.calCell:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.calCell.empty { background: transparent; border: 1px dashed rgba(255,255,255,0.10); cursor: default; }
+.calCell.today {
+  border-color: rgba(120,255,220,0.34);
+  background: linear-gradient(180deg, rgba(120,255,220,0.10), rgba(106,166,255,0.08));
+}
+
+.calTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.calDay { font-weight: 1000; font-size: clamp(11px, 2.4vw, 14px); }
+.badge {
+  font-size: clamp(10px, 2.2vw, 12px);
+  font-weight: 1000;
+  padding: clamp(4px, 1.6vw, 6px) clamp(7px, 2vw, 10px);
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(0,0,0,0.20);
+  color: rgba(255,255,255,0.85);
+  white-space: nowrap;
+}
+.calBottom { font-size: clamp(10px, 2.1vw, 12px); color: rgba(255,255,255,0.68); font-weight: 900; }
+
+/* =========================================================
+   Tabbar: 모바일에서 한 화면에 잘 들어오게 + PC에서 중앙
+========================================================= */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  padding: 10px 12px;
+  background: rgba(8, 14, 26, 0.72);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255,255,255,0.12);
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 2vw, 10px);
+}
+
+.tab {
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.78);
+
+  padding: clamp(10px, 2.6vw, 12px) clamp(8px, 2.2vw, 10px);
+  font-size: clamp(11px, 2.6vw, 13px);
+
+  font-weight: 1000;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab.active {
+  background: linear-gradient(135deg, rgba(106,166,255,0.26), rgba(120,255,220,0.14));
+  border-color: rgba(120,255,220,0.26);
+  color: rgba(255,255,255,0.95);
+}
+
+/* ✅ PC에서 탭바를 중앙으로 */
+@media (min-width: 768px) {
+  .content { padding-bottom: 104px; }
+  .tabbar {
+    max-width: 860px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+/* ✅ 아주 작은 폰(특히 360px)에서 추가 안전장치 */
+@media (max-width: 380px) {
+  :root { --contentPadX: 12px; }
+
+  .topbar { padding: 14px 14px 8px; }
+  .brandTitle { font-size: 18px; }
+  .brandSub { font-size: 12px; }
+
+  .cell { border-radius: 16px; }
+}
